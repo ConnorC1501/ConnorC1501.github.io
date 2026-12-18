@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0c'/%3E%3Crect x='8' y='19' width='48' height='26' rx='13' fill='none' stroke='%23d1a645' stroke-width='6' stroke-dasharray='5 3'/%3E%3Ccircle cx='21' cy='32' r='6' fill='%235b9bf0'/%3E%3Ccircle cx='43' cy='32' r='6' fill='%235b9bf0'/%3E%3C/svg%3E">
+<title>Belt Inventory</title>
+<meta name="claude:search" content="An inventory sorter for mechanical drive belts such as V-belts, timing belts, serpentine belts, flat belts and round belts. Add each belt with its part number, length, material, quantity and where it is used, then group the list by type, material, status or location. Similar to a maintenance spares tracker. A second tab is a pegboard wall planner where you set the wall size in inches, place hooks on a 1 inch hole grid and label them. It also has a calculator that gives the panel size for any belt, and flat panels can be placed on the wall like hooks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0a0a0c; --surface:#141418; --ink:#ececf0; --muted:#9a9aa6; --line:#2a2a32;
+  --brass:#d1a645; --accent:#5b9bf0; --accent-ink:#06080d; --rubber:#b8b8c4;
+  --font:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0a0a0c; --surface:#141418; --ink:#ececf0; --muted:#9a9aa6; --line:#2a2a32;
+    --brass:#d1a645; --accent:#5b9bf0; --accent-ink:#06080d; --rubber:#b8b8c4;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0a0a0c; --surface:#141418; --ink:#ececf0; --muted:#9a9aa6; --line:#2a2a32;
+  --brass:#d1a645; --accent:#5b9bf0; --accent-ink:#06080d; --rubber:#b8b8c4;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5}
+main{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:clamp(2rem,6vw,3.2rem);font-weight:800;letter-spacing:-.03em;margin:0 0 4px;line-height:1.05}
+.sub{color:var(--muted);margin:0 0 24px}
+form{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end}
+label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+input,select,button{font:inherit;color:var(--ink)}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wide{grid-column:1/-1}
+button{cursor:pointer;border-radius:6px;border:1px solid var(--line);background:transparent;padding:9px 14px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:28px 0 8px}
+.bar label{flex:1 1 150px}
+.group{margin-top:26px}
+.group h2{font-size:1.25rem;font-weight:600;margin:0 0 8px;display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--tc,var(--brass));padding-bottom:6px}
+.group h2 span{font-size:.9rem;font-weight:400;color:var(--muted)}
+.group h2::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--tc,var(--brass));align-self:center;flex:0 0 12px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;color:var(--muted);font-size:.9rem}
+.wc,.group h2 span.wc{display:inline-block;font-style:normal;font-weight:600;font-size:.75rem;line-height:1;padding:3px 8px;border-radius:999px;border:1px solid var(--wc);color:var(--wc);background:transparent;vertical-align:middle}
+.info .wc{margin-left:6px}
+.lg{cursor:pointer;font:inherit;color:var(--muted);background:transparent;border:1px solid transparent;border-radius:999px;padding:4px 10px}
+.lg:not(.wc)::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--tc);margin-right:6px}
+.lg.on{border-color:var(--tc,var(--wc));color:var(--ink)}
+.wc.lg{font-family:inherit;font-weight:600;font-size:.75rem;line-height:1;padding:4px 10px;border:1px solid var(--wc);color:var(--wc);background:transparent}
+.wc.lg.on{background:var(--wc);color:#0a0a0c}
+.stats{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:16px}
+.stats[hidden],.backup[hidden]{display:none}
+.stats .big b{font-size:1.6rem;font-weight:800}
+.stats .big small{color:var(--muted)}
+.st{color:var(--muted)}
+.st::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--tc);margin-right:6px}
+.st b{color:var(--ink)}
+.backup{font-size:.85rem;color:var(--muted);margin:-6px 0 16px}
+.backup.warn{color:#e8b04d}
+.bar label.num{flex:0 1 110px}
+.qin{width:3.4em;font:inherit;font-weight:800;text-align:right;background:transparent;border:1px solid transparent;border-radius:6px;padding:2px 4px;color:var(--ink);-moz-appearance:textfield}
+.qin::-webkit-inner-spin-button,.qin::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.qin:hover,.qin:focus{border-color:var(--line);background:var(--bg)}
+.info small.mmw{display:block;color:#e8b04d}
+.stats .lnk{color:#e8b04d}
+.bar select#export{width:auto;flex:0 0 auto;background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600;cursor:pointer}
+.bar select#export[hidden]{display:none}
+#export option{background:var(--surface);color:var(--ink)}
+.lnk{margin-left:auto;font:inherit;font-size:.85rem;color:var(--muted);background:transparent;border:0;text-decoration:underline;cursor:pointer;padding:4px 6px}
+.group h2{cursor:pointer}
+.group h2::after{content:"\25BE";margin-left:auto;color:var(--muted)}
+.group.fold h2::after{content:"\25B8"}
+.group.fold .belt{display:none}
+@media print{
+  :root:root:root{color-scheme:light;--bg:#fff;--surface:#fff;--ink:#000;--muted:#444;--line:#bbb;--rubber:#222}
+  body{background:#fff;color:#000}
+  form,.bar,.legend,#imp,#batch,#backup,.step,.sub,.mmw,.stats .lnk{display:none!important}
+  .group{break-inside:avoid}
+  .group.fold .belt{display:flex!important}
+  .group h2{cursor:auto}
+  .group h2::after{display:none}
+}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--tc);margin-right:6px}
+.belt{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--tc,var(--line));border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.icon{flex:0 0 64px;height:36px;color:var(--tc,var(--rubber))}
+.info{flex:1;min-width:0}
+.info b{display:block;font-weight:600}
+.info small{color:var(--muted)}
+.qty{font-weight:800;font-size:1.3rem;min-width:2.6ch;text-align:right}
+.qty small{display:block;font-size:.7rem;font-weight:400;color:var(--muted)}
+.spare{color:var(--accent);font-weight:600}
+.x{min-width:36px;padding:6px 0;font-size:1.15rem;line-height:1;color:var(--ink)}
+.step{display:flex;gap:6px}
+.imp{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.imp[hidden]{display:none}
+.imp p{flex:1 1 100%;margin:0}
+textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%;flex:1 1 100%;resize:vertical}
+.empty{text-align:center;color:var(--muted);padding:36px 12px;border:1px dashed var(--line);border-radius:10px;margin-top:24px}
+.empty button{margin-top:10px}
+@media (max-width:520px){.icon{flex-basis:44px}}
+
+.tabs{display:flex;gap:8px;margin:0 0 18px}
+.tabs button{padding:8px 18px;border-radius:999px}
+.tabs button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+#view-wall [hidden]{display:none!important}
+#view-wall .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+#view-wall .row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+#view-wall .row+.row{margin-top:12px}
+#view-wall input[type=range]{padding:0;accent-color:var(--accent)}
+#view-wall label.s{flex:0 1 96px}
+#view-wall label.m{flex:1 1 130px}
+#view-wall .seg{display:flex;flex-wrap:wrap;gap:8px}
+#view-wall .seg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+#view-wall .danger{color:#ff8d8d}
+#view-wall .wlegend{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 12px;color:var(--muted);font-size:.9rem;align-items:center}
+#view-wall .wlegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#view-wall .wlegend em{font-style:normal;font-weight:600;font-size:.75rem;padding:3px 8px;border-radius:999px;border:1px solid var(--c);color:var(--c)}
+#view-wall .scroll{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#0f0f12;max-height:70vh}
+#view-wall svg{display:block}
+#view-wall .hook{cursor:grab;touch-action:none}
+#view-wall .hook:active{cursor:grabbing}
+#view-wall .ed{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+#view-wall .ed .pos{flex:1 1 100%;margin:0;color:var(--muted);font-size:.85rem}
+#view-wall .nudge{display:flex;gap:6px}
+#view-wall .nudge button{min-width:38px;padding:8px 0}
+#view-wall .wstats{color:var(--muted);margin:12px 2px 0}
+#view-wall details#pc{margin-top:16px}
+#view-wall details summary{cursor:pointer;font-weight:600}
+#view-wall .pcn{color:var(--muted);font-size:.85rem;margin:8px 0}
+#view-wall .pcw{overflow-x:auto;margin-top:10px}
+#view-wall table{border-collapse:collapse;width:100%;font-size:.9rem}
+#view-wall th,#view-wall td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+#view-wall th{color:var(--muted);font-weight:600}
+@media print{
+  .tabs{display:none!important}
+  #view-wall .panel,#view-wall .wlegend,#view-wall .seg{display:none!important}
+  #view-wall .scroll{max-height:none;overflow:visible;border:0}
+  #view-wall svg{max-width:100%;height:auto}
+}
+
+#view-wall .pcd{width:100%;max-width:720px;height:auto;margin-top:14px;background:#0f0f12;border:1px solid var(--line);border-radius:10px}
+#view-wall .pcout{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+#view-wall .pcout p{margin:6px 0}
+#view-wall .pcout .pct{font-weight:600;margin-bottom:10px}
+#view-wall .pcout b{display:inline-block;min-width:13em;color:var(--muted);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <nav class="tabs" aria-label="Pages"><button type="button" id="tab-inv" class="on">Inventory</button><button type="button" id="tab-wall">Wall planner</button></nav>
+  <div id="view-inv">
+  <h1>Belt inventory</h1>
+  <p class="sub">Log the belts you have in storage, and they're grouped by type and width. Adding a belt that matches one already listed adds to its quantity. Teeth are worked out from the belt type and length (HTD-5M: 5 mm pitch, GT3: 3 mm, RT25: 6.35 mm).</p>
+
+  <div id="stats" class="stats" hidden></div>
+  <div id="backup" class="backup" hidden></div>
+  <form id="f">
+    <label>Type
+      <select id="type">
+        <option>HTD-5M</option><option>RT25</option><option>GT3</option>
+        
+      </select>
+    </label>
+    <label>Width
+      <select id="width"><option>9 mm</option><option>15 mm</option><option value="12.7 mm">.5 inch</option></select>
+    </label>
+    <label>Part / size code
+      <input id="code" maxlength="40" placeholder="e.g. 300-5M-09">
+    </label>
+    <label>Length (mm)
+      <input id="len" type="number" min="1" step="any" required placeholder="e.g. 800">
+    </label>
+    <label>Teeth
+      <input id="teeth" readonly placeholder="Auto">
+    </label>
+    <label>Quantity
+      <input id="qty" type="number" min="1" max="999" value="1">
+    </label>
+    <button class="primary" id="addbtn" type="submit">Add belt</button>
+    <button id="cancel" type="button" hidden>Cancel</button>
+  </form>
+
+  <div class="bar">
+    <label>Type
+      <select id="ftype"><option value="">All types</option><option>HTD-5M</option><option>RT25</option><option>GT3</option></select>
+    </label>
+    <label>Width
+      <select id="fwidth"><option value="">All widths</option><option value="9 mm">9 mm</option><option value="15 mm">15 mm</option><option value="12.7 mm">.5 inch</option></select>
+    </label>
+    <label class="num">Min length
+      <input id="fmin" type="number" min="0" placeholder="mm">
+    </label>
+    <label class="num">Max length
+      <input id="fmax" type="number" min="0" placeholder="mm">
+    </label>
+    <label>Search
+      <input id="q" type="search" placeholder="Code, length or teeth">
+    </label>
+    <select id="export" hidden aria-label="Export"><option value="">Export…</option><option value="xlsx">Export to Excel</option><option value="pdf">Export to PDF</option></select>
+    <button id="import" type="button" hidden>Import from Excel</button>
+    <input id="file" type="file" accept=".xlsx" hidden>
+    <button id="batchbtn" type="button">Paste a batch</button>
+  </div>
+
+  <div id="batch" class="imp" hidden>
+    <p>Paste one belt per line. Use a size code like 300-5M-09 with an optional quantity (300-5M-09 x2), or type, length, width and quantity like GT3 450 9 x2. RT25 needs no width.</p>
+    <textarea id="btxt" rows="6" placeholder="300-5M-09 x2&#10;240-5M-15&#10;RT25 400 x3&#10;GT3 450 9"></textarea>
+    <p id="bmsg" hidden></p>
+    <button id="badd" type="button" class="primary">Add to my list</button>
+    <button id="bclose" type="button">Close</button>
+  </div>
+
+  <div id="imp" class="imp" hidden>
+    <p id="impmsg"></p>
+    <button id="impreplace" type="button" class="primary">Replace my list</button>
+    <button id="impadd" type="button">Add to my list</button>
+    <button id="impcancel" type="button">Cancel</button>
+  </div>
+
+  <div class="legend" id="legend"><button type="button" class="lg" data-f="type" data-v="HTD-5M" style="--tc:#4cc9a0">HTD-5M</button><button type="button" class="lg" data-f="type" data-v="RT25" style="--tc:#f0a35b">RT25</button><button type="button" class="lg" data-f="type" data-v="GT3" style="--tc:#b48cf0">GT3</button><button type="button" class="wc lg" data-f="width" data-v="9 mm" style="--wc:#e8d44d">9 mm</button><button type="button" class="wc lg" data-f="width" data-v="15 mm" style="--wc:#4fc3f7">15 mm</button><button type="button" class="wc lg" data-f="width" data-v="12.7 mm" style="--wc:#f06fa8">.5 inch</button><button id="foldall" type="button" class="lnk">Collapse all</button></div>
+
+  <div id="list"></div>
+</div>
+  <div id="view-wall" hidden>
+  <h1>Belt wall</h1>
+  <p class="sub">Plan your pegboard. Pick a tool, tap a hole to place a hook, then label it. Holes sit on 1 inch centers, starting half an inch in from each edge. Everything is drawn to scale: one hole is one inch, and each panel is drawn flat at its true length and width, and you can rotate it 90 degrees (hover a panel for its exact size).</p>
+
+  <div class="panel">
+    <div class="seg" id="wmodes" role="group" aria-label="Tool">
+      <button type="button" data-mode="select" class="on">Select / move</button>
+      <button type="button" data-mode="add">Add hook</button>
+      <button type="button" data-mode="panel">Add panel</button>
+      <button type="button" data-mode="run">Add a run</button>
+      <button type="button" data-mode="erase">Erase</button>
+    </div>
+    <div class="row">
+      <label class="m">Label<input id="wlab" maxlength="24" placeholder="e.g. 300" value="150"></label>
+      <label class="m">Type<select id="wtype"><option>HTD-5M</option><option>RT25</option><option>GT3</option><option>Other</option></select></label>
+      <label class="m">Width<select id="wwid"><option value="9 mm">9 mm</option><option value="15 mm">15 mm</option><option value=".5 inch">.5 inch</option><option value="">None</option></select></label>
+      <label class="s">Step<input id="wstep" type="number" step="any" value="5"></label>
+      <label class="s" id="wcntl" hidden>Count<input id="wcnt" type="number" min="1" max="60" value="10"></label>
+      <label class="m" id="wdirl" hidden>Direction<select id="wdir"><option value="right">Across</option><option value="down">Down</option></select></label>
+    </div>
+    <div class="row" id="wprow" hidden>
+      <label class="m">Belt<select id="wbelt"><option value="custom">Custom length</option></select></label>
+      <label class="s" id="wlL">Belt length (mm)<input id="wpL" type="number" min="20" step="1" value="300"></label>
+      <label class="s" id="wlT">Teeth<input id="wpT" type="number" min="1" step="1" value="60"></label>
+      <label class="s" id="wlq">Qty<input id="wpq" type="number" min="10" max="99" value="10"></label>
+      <button type="button" id="wprot" title="Rotate new panels 90 degrees">Length: across</button>
+      <label class="s">Panel width (in)<input id="wppw" type="number" min="0.25" max="24" step="any" placeholder="auto"></label>
+    </div>
+    <div class="row">
+      <label class="s">Wall width (in)<input id="wcols" type="number" min="5" max="120" step="0.25" value="48"></label>
+      <label class="s">Wall height (in)<input id="wrows" type="number" min="5" max="120" step="0.25" value="24"></label>
+      <label class="m">Zoom<input id="wzoom" type="range" min="12" max="48" value="26"></label>
+      <button type="button" id="wfit">Fit to width</button>
+      <button type="button" id="wclear" class="danger">Clear all</button>
+    </div>
+  </div>
+
+  <div class="wlegend">
+    <span><i style="background:#4cc9a0"></i>HTD-5M</span>
+    <span><i style="background:#f0a35b"></i>RT25</span>
+    <span><i style="background:#b48cf0"></i>GT3</span>
+    <span><i style="background:#8a93a6"></i>Other</span>
+    <em style="--c:#e8d44d">9 mm</em><em style="--c:#4fc3f7">15 mm</em><em style="--c:#f06fa8">.5 inch</em>
+  </div>
+
+  <div class="panel ed" id="wed" hidden>
+    <p class="pos" id="wepos"></p>
+    <label class="m">Label<input id="welab" maxlength="24"></label>
+    <label class="m">Type<select id="wetype"><option>HTD-5M</option><option>RT25</option><option>GT3</option><option>Other</option></select></label>
+    <label class="m">Width<select id="wewid"><option value="9 mm">9 mm</option><option value="15 mm">15 mm</option><option value=".5 inch">.5 inch</option><option value="">None</option></select></label>
+    <label class="s" data-pe hidden>Panel width (in)<input id="wepw" type="number" min="0.25" max="24" step="any"></label>
+    <label class="s" data-pe hidden>Belt length (mm)<input id="weL" type="number" min="20" step="1"></label>
+    <label class="s" data-pe hidden>Teeth<input id="weT" type="number" min="1" step="1"></label>
+    <label class="s" data-pe hidden>Panel length (in)<input id="wePl" type="text" inputmode="decimal"></label>
+    <label class="s" data-pe hidden>Qty<input id="weq" type="number" min="10" max="99"></label>
+    <p class="pcn" id="wepinfo" data-pe hidden style="flex:1 1 100%;margin:0"></p>
+    <button type="button" id="wrot" data-pe hidden title="Rotate this panel 90 degrees">&#8635; Rotate 90&deg;</button>
+    <div class="nudge" aria-label="Move hook">
+      <button type="button" data-dx="-1" data-dy="0" aria-label="Move left">&larr;</button>
+      <button type="button" data-dx="0" data-dy="-1" aria-label="Move up">&uarr;</button>
+      <button type="button" data-dx="0" data-dy="1" aria-label="Move down">&darr;</button>
+      <button type="button" data-dx="1" data-dy="0" aria-label="Move right">&rarr;</button>
+    </div>
+    <button type="button" id="wdel" class="danger">Delete hook</button>
+  </div>
+
+  <div class="scroll" id="wscroll"><svg id="wwall" role="img" aria-label="Pegboard wall"></svg></div>
+  <p class="wstats" id="wstats"></p>
+  <details class="panel" id="pc" open>
+    <summary>Panel calculator</summary>
+    <p class="pcn">Tell it a belt and it shows the panel to build. Belts sit side by side across the panel, each wrapped all the way around it. Rounded (filleted) panel ends let the belt wrap snugly. Leave the fillet empty for fully rounded ends (radius = half the thickness), or enter 0 for square ends. The belt offset is how far the belt path sits outside the panel surface. It starts at 2.62 mm, which matches a CAD check you did (60 teeth on a 5.2 in panel). Use 0 for a belt that hugs the surface.</p>
+    <div class="row">
+      <label class="s">Belt type<select id="pc-ty"><option>HTD-5M</option><option>RT25</option><option>GT3</option></select></label>
+      <label class="s">Teeth<input id="pc-te" type="number" min="1" step="1" value="60"></label>
+      <label class="s">Belt length (mm)<input id="pc-le" type="number" min="1" step="any" value="300"></label>
+      <label class="s">Width<select id="pc-wi"><option value="9">9 mm</option><option value="15">15 mm</option><option value="12.7">.5 inch</option></select></label>
+      <label class="s">Belts to hold<input id="pc-q" type="number" min="1" max="99" value="10"></label>
+    </div>
+    <div class="row">
+      <label class="s">Panel thickness (in)<input id="pc-t" type="number" min="0.125" step="0.0625" value="0.75"></label>
+      <label class="s">Trim shorter (mm)<input id="pc-s" type="number" min="0" step="1" value="0"></label>
+      <label class="s">End fillet (in)<input id="pc-f" type="number" min="0" step="0.0625" placeholder="full round"></label>
+      <label class="s">Belt offset (mm)<input id="pc-o" type="number" min="0" step="0.05" value="2.62"></label>
+    </div>
+    <div class="pcout" id="pc-out"></div>
+    <svg class="pcd" id="pc-draw" viewBox="0 0 720 580" role="img" aria-label="Drawing of the panel"></svg>
+  </details>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+(function(){
+  var KEY="mech-belts-v1", belts=[];
+  var $=function(id){return document.getElementById(id)};
+  var TCOL={"HTD-5M":"#4cc9a0","RT25":"#f0a35b","GT3":"#b48cf0","HTD-3M":"#e8707a"};
+  function tc(t){return TCOL[t]||"var(--brass)";}
+  function syncLegend(){
+    Array.prototype.forEach.call(document.querySelectorAll(".lg"),function(b){
+      var s=$(b.getAttribute("data-f")==="type"?"ftype":"fwidth");
+      b.classList.toggle("on",s.value===b.getAttribute("data-v"));
+    });
+  }
+  function wcol(w){return {"9 mm":"#e8d44d","15 mm":"#4fc3f7","12.7 mm":"#f06fa8"}[w]||"var(--muted)";}
+  function wlabel(w){return w==="12.7 mm"?".5 inch":(w||"");}
+  function merge(){var m={},out=[];belts.forEach(function(b){var k=[b.type,b.width||"",parseFloat(b.len)||0].join("|");if(m[k]){m[k].qty=(+m[k].qty||1)+(+b.qty||1);if(!m[k].code&&b.code)m[k].code=b.code;}else{m[k]=b;out.push(b);}});belts=out;}
+  var PITCH={"HTD-5M":5,"HTD-3M":3,"GT3":3,"RT25":6.35};
+  function teeth(type,len){var p=PITCH[type],l=parseFloat(len);return p&&l>0?Math.round(l/p):null;}
+  function load(){ try{ var r=localStorage.getItem(KEY); if(r) belts=JSON.parse(r)||[]; }catch(e){ belts=[]; } }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(belts)); }catch(e){} }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+  var S='<svg class="icon" viewBox="0 0 64 36" aria-hidden="true" fill="currentColor">';
+  var ICONS={
+    "V-belt":S+'<path d="M8 6h48l-9 24H17z"/></svg>',
+    timing:S+'<path d="M4 22h56v8H4zM8 14h6v8H8zm10 0h6v8h-6zm10 0h6v8h-6zm10 0h6v8h-6zm10 0h6v8h-6z"/></svg>',
+    "Poly-V / serpentine":S+'<path d="M4 6h56v10H4z"/><path d="M8 16l3 14 3-14zm10 0l3 14 3-14zm10 0l3 14 3-14zm10 0l3 14 3-14zm10 0l3 14 3-14z"/></svg>',
+    "Flat belt":S+'<rect x="4" y="14" width="56" height="8" rx="1"/></svg>',
+    "Round belt":S+'<circle cx="32" cy="18" r="10"/></svg>',
+    "Link belt":S+'<path d="M4 13h12v10H4zm15 0h12v10H19zm15 0h12v10H34zm15 0h12v10H49z"/></svg>',
+    "Other":S+'<rect x="8" y="10" width="48" height="16" rx="8"/></svg>'
+  };
+
+  function render(){
+    syncLegend(); updateStats(); updateBackup(); var key="type", q=$("q").value.trim().toLowerCase(), box=$("list");
+    if(!belts.length){
+      box.innerHTML='<div class="empty">No belts logged yet. Add your first one above.<br><button id="demo" type="button">Load a few examples</button></div>';
+      $("demo").onclick=function(){
+        belts=[
+          {id:1,name:"Spindle drive",width:"15 mm",type:"HTD-5M",code:"5M-800-15",len:"800 mm",mat:"Rubber",qty:3},
+          {id:2,name:"Extruder drive",width:"9 mm",type:"GT3",code:"GT3-450-9",len:"450 mm",mat:"Rubber",qty:2},
+          {id:3,name:"CNC Y-axis",width:"15 mm",type:"RT25",code:"RT25-400",len:"400 mm",mat:"Neoprene",qty:1},
+          {id:4,name:"Feed roller",width:"15 mm",type:"HTD-5M",code:"5M-1000-15",len:"1000 mm",mat:"Rubber",qty:1},
+          {id:5,name:"Z-axis lift",width:"9 mm",type:"GT3",code:"GT3-600-9",len:"600 mm",mat:"Polyurethane",qty:1}
+        ]; save(); render();
+      };
+      return;
+    }
+    var shown=belts.filter(function(b){
+      if($("ftype").value&&b.type!==$("ftype").value) return false;
+      if($("fwidth").value&&b.width!==$("fwidth").value) return false;
+      var Ln=parseFloat(b.len)||0, mn=parseFloat($("fmin").value), mx=parseFloat($("fmax").value);
+      if(mn>=0&&Ln<mn) return false;
+      if(mx>=0&&Ln>mx) return false;
+      if(onlyMM&&!mismatch(b)) return false;
+      var tm=/^(\d+)\s*(?:t|teeth)$|^(?:t|teeth)\s*(\d+)$/.exec(q);
+      if(tm) return teeth(b.type,b.len)===parseInt(tm[1]||tm[2],10);
+      if(/^\d+$/.test(q)&&teeth(b.type,b.len)===parseInt(q,10)) return true;
+      return !q||(b.code+" "+b.type+" "+wlabel(b.width)+" "+b.len).toLowerCase().indexOf(q)>-1;
+    });
+    if(!shown.length){ box.innerHTML='<div class="empty">No belts match those filters.</div>'; return; }
+    var groups={};
+    shown.forEach(function(b){ var k=b.type+(b.width?" · "+wlabel(b.width):""); (groups[k]=groups[k]||[]).push(b); });
+    lastKeys=Object.keys(groups);
+    $("foldall").textContent=lastKeys.every(function(k){return collapsed[k];})?"Expand all":"Collapse all";
+    box.innerHTML=lastKeys.sort().map(function(g){
+      var items=groups[g].sort(function(a,b){return (parseFloat(a.len)||0)-(parseFloat(b.len)||0);});
+      var total=items.reduce(function(s,b){return s+(+b.qty||0);},0);
+      return '<section class="group'+(collapsed[g]?' fold':'')+'" style="--tc:'+tc(items[0].type)+'"><h2 data-g="'+esc(g)+'" tabindex="0" role="button" aria-expanded="'+(!collapsed[g])+'">'+esc(items[0].type)+(items[0].width?'<span class="wc" style="--wc:'+wcol(items[0].width)+'">'+esc(wlabel(items[0].width))+'</span>':'')+'<span>'+total+(total===1?' belt':' belts')+' in '+items.length+(items.length===1?' entry':' entries')+'</span></h2>'+
+        items.map(function(b){
+          var mm=mismatch(b),t=teeth(b.type,b.len),L=parseFloat(b.len),meta=[b.type,L?L+" mm":"",t?t+" teeth":""].filter(Boolean).map(esc).join(" · ");
+          return '<div class="belt">'+ICONS.timing+
+            '<div class="info"><b>'+esc(b.code||(L?L+" mm":b.type))+(b.width?' <span class="wc" style="--wc:'+wcol(b.width)+'">'+esc(wlabel(b.width))+'</span>':'')+'</b><small>'+meta+'</small>'+(mm?'<small class="mmw">&#9888; '+esc(mm)+'</small>':'')+'</div>'+
+            '<div class="qty"><input class="qin" type="number" min="1" max="999" inputmode="numeric" data-id="'+b.id+'" value="'+(+b.qty||1)+'" aria-label="Quantity"><small>qty</small></div>'+
+            '<div class="step"><button class="x" type="button" data-id="'+b.id+'" data-d="-1" aria-label="Remove one '+esc(b.code||b.type)+'">−</button><button class="x" type="button" data-id="'+b.id+'" data-d="1" aria-label="Add one '+esc(b.code||b.type)+'">+</button><button class="x" type="button" data-id="'+b.id+'" data-act="edit" aria-label="Edit '+esc(b.code||b.type)+'">&#9998;</button></div></div>';
+        }).join("")+'</section>';
+    }).join("");
+  }
+
+  $("f").addEventListener("submit",function(e){
+    e.preventDefault();
+    if(!(parseFloat($("len").value)>0)) return;
+    var rec={id:Date.now(),width:$("width").value,type:$("type").value,code:$("code").value.trim(),len:$("len").value,qty:Math.max(1,parseInt($("qty").value,10)||1)};
+    finishEntry(rec);
+    merge(); save(); $("code").value=""; $("len").value=""; $("teeth").value=""; $("qty").value=1; codeTouched=false; $("len").focus(); render();
+  });
+  $("list").addEventListener("click",function(e){
+    var id=e.target.getAttribute&&e.target.getAttribute("data-id");
+    var act=e.target.getAttribute&&e.target.getAttribute("data-act");
+    if(e.target.classList&&e.target.classList.contains("qin")) return;
+    if(id&&act==="edit"){ startEdit(id); return; }
+    var d=+(e.target.getAttribute&&e.target.getAttribute("data-d"))||-1;
+    if(id){ belts=belts.map(function(b){ if(String(b.id)===id) b.qty=Math.min(999,(+b.qty||1)+d); return b; }).filter(function(b){return b.qty>0;}); save(); render(); }
+  });
+  function upd(keepCode){
+    var t=teeth($("type").value,$("len").value);$("teeth").value=t?t:"";
+    var w=$("width"),rt=$("type").value==="RT25";
+    Array.prototype.forEach.call(w.options,function(o){o.disabled=(o.value==="12.7 mm")?!rt:rt;});
+    if(rt) w.value="12.7 mm"; else if(w.value==="12.7 mm") w.value="9 mm";
+    if(!codeTouched&&keepCode!==true) $("code").value=autoCode($("type").value,$("width").value,$("len").value);
+  }
+  $("type").addEventListener("change",upd);
+  upd();
+  $("ftype").addEventListener("change",render);
+  $("code").addEventListener("input",function(){
+    var v=this.value.trim(), p=parseCode(v);
+    codeTouched=!!v&&!p;
+    if(p){ $("type").value=p.type; upd(true); $("width").value=p.width; $("len").value=p.len; upd(true); }
+    else if(!v) upd();
+  });
+  $("list").addEventListener("change",function(e){
+    var t=e.target; if(!t.classList||!t.classList.contains("qin")) return;
+    var n=Math.max(1,Math.min(999,parseInt(t.value,10)||1)), id=t.getAttribute("data-id");
+    belts.forEach(function(b){ if(String(b.id)===id) b.qty=n; });
+    save(); render();
+  });
+  $("stats").addEventListener("click",function(e){
+    if(e.target.closest&&e.target.closest("#mmbtn")){ onlyMM=!onlyMM; render(); }
+  });
+  $("fmin").addEventListener("input",render);
+  $("fmax").addEventListener("input",render);
+  $("list").addEventListener("click",function(e){ var h=e.target.closest&&e.target.closest("h2[data-g]"); if(h) toggleG(h); });
+  $("list").addEventListener("keydown",function(e){
+    if(e.key!=="Enter"&&e.key!==" ") return;
+    var h=e.target.closest&&e.target.closest("h2[data-g]"); if(h){ e.preventDefault(); toggleG(h); }
+  });
+  $("foldall").addEventListener("click",function(){
+    var all=lastKeys.length&&lastKeys.every(function(k){return collapsed[k];});
+    lastKeys.forEach(function(k){collapsed[k]=!all;}); render();
+  });
+  $("legend").addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest(".lg"); if(!b) return;
+    var sel=$(b.getAttribute("data-f")==="type"?"ftype":"fwidth"), v=b.getAttribute("data-v");
+    sel.value=(sel.value===v)?"":v; render();
+  });
+  $("width").addEventListener("change",function(){upd();});
+  $("cancel").addEventListener("click",function(){ endEdit(); $("code").value=""; $("len").value=""; $("teeth").value=""; $("qty").value=1; codeTouched=false; });
+  $("fwidth").addEventListener("change",render);
+  $("len").addEventListener("input",upd);
+  
+  $("q").addEventListener("input",render);
+  var dl=null, codeTouched=false, editingId=null, collapsed={}, lastKeys=[], onlyMM=false, BK="mech-belts-backup-v1";
+  function updateStats(){
+    var el=$("stats");
+    if(!belts.length){ el.hidden=true; return; }
+    var tot=0, by={};
+    belts.forEach(function(b){ var q=+b.qty||1; tot+=q; by[b.type]=(by[b.type]||0)+q; });
+    var parts=Object.keys(by).sort().map(function(t){ return '<span class="st" style="--tc:'+tc(t)+'">'+esc(t)+' <b>'+by[t]+'</b></span>'; }).join("");
+    var nm=belts.filter(function(b){return mismatch(b);}).length; if(!nm) onlyMM=false;
+    var mmHtml=nm?'<button type="button" id="mmbtn" class="lnk">&#9888; '+nm+(nm===1?' entry has':' entries have')+' a code that doesn&#39;t match &middot; '+(onlyMM?'show all':'show only these')+'</button>':'';
+    el.innerHTML='<div class="big"><b>'+tot+'</b> '+(tot===1?'belt':'belts')+' <small>in '+belts.length+(belts.length===1?' entry':' entries')+'</small></div>'+parts+mmHtml;
+    el.hidden=false;
+  }
+  function updateBackup(){
+    var el=$("backup");
+    if(!belts.length){ el.hidden=true; return; }
+    var t=0; try{ t=parseInt(localStorage.getItem(BK),10)||0; }catch(e){}
+    var msg, warn=false;
+    if(!t){ msg="Last backup: never. Press Export to Excel to keep a copy."; warn=true; }
+    else {
+      var d=Math.floor((Date.now()-t)/86400000);
+      msg="Last backup: "+(d<1?"today":d===1?"yesterday":d+" days ago")+".";
+      if(d>=7){ msg+=" Time for a fresh export?"; warn=true; }
+    }
+    el.textContent=msg; el.className="backup"+(warn?" warn":""); el.hidden=false;
+  }
+  function markBackup(){ try{ localStorage.setItem(BK,String(Date.now())); }catch(e){} updateBackup(); }
+  function mismatch(b){
+    var p=parseCode(b.code||""); if(!p) return null;
+    var bits=[];
+    if((parseFloat(b.len)||0)!==parseFloat(p.len)) bits.push(p.len+" mm long");
+    if(b.width&&b.width!==p.width) bits.push(p.width+" wide");
+    if(b.type!==p.type) bits.push(p.type);
+    return bits.length?"Code says "+bits.join(", "):null;
+  }
+  function toggleG(h){ var g=h.getAttribute("data-g"); collapsed[g]=!collapsed[g]; render(); }
+  function parseCode(v){
+    var m=/^(\d+(?:\.\d+)?)-5M-(\d{1,2})$/i.exec(String(v).replace(/\s+/g,""));
+    if(!m) return null;
+    var w=parseInt(m[2],10);
+    return (w===9||w===15)?{len:m[1],type:"HTD-5M",width:w+" mm"}:null;
+  }
+  function autoCode(type,width,len){
+    var L=parseFloat(len),w=parseInt(width,10);
+    if(type!=="HTD-5M"||!(L>0)||!(w>0)) return "";
+    return L+"-5M-"+(w<10?"0"+w:w);
+  }
+  function endEdit(){ editingId=null; $("addbtn").textContent="Add belt"; $("cancel").hidden=true; }
+  function finishEntry(rec){
+    if(editingId){
+      for(var i=0;i<belts.length;i++){ if(belts[i].id===editingId){ rec.id=editingId; belts[i]=rec; break; } }
+      endEdit();
+    } else belts.push(rec);
+  }
+  function startEdit(id){
+    var b=belts.filter(function(x){return String(x.id)===id;})[0]; if(!b) return;
+    editingId=b.id;
+    var sel=$("type");
+    if(!Array.prototype.some.call(sel.options,function(o){return o.value===b.type;})) sel.appendChild(new Option(b.type,b.type));
+    sel.value=b.type; codeTouched=false; upd();
+    if(b.width) $("width").value=b.width;
+    $("len").value=parseFloat(b.len)||""; $("qty").value=+b.qty||1;
+    upd();
+    $("code").value=b.code||""; codeTouched=!!b.code&&!parseCode(b.code);
+    $("addbtn").textContent="Save changes"; $("cancel").hidden=false;
+    $("f").scrollIntoView({behavior:"smooth",block:"start"}); $("len").focus();
+  }
+  function exportPdf(){
+    if(!dl||!window.jspdf||!belts.length) return;
+    try{
+      var J=window.jspdf.jsPDF, doc=new J({unit:"pt",format:"letter"}), groups={}, order=[];
+      belts.forEach(function(b){
+        var w=parseFloat(b.width)||0, k=b.type+"|"+w;
+        if(!groups[k]){groups[k]={type:b.type,w:w,wl:wlabel(b.width),items:[]};order.push(k);}
+        groups[k].items.push(b);
+      });
+      order.sort(function(a,b){var x=groups[a],y=groups[b];return String(x.type).localeCompare(String(y.type))||x.w-y.w;});
+      var total=belts.reduce(function(s,b){return s+(+b.qty||1);},0);
+      doc.setFontSize(18); doc.text("Belt inventory",40,48);
+      doc.setFontSize(10); doc.setTextColor(90);
+      doc.text(total+(total===1?" belt":" belts")+" in "+belts.length+(belts.length===1?" entry":" entries")+" · "+new Date().toLocaleDateString(),40,64);
+      doc.setTextColor(0);
+      var y=76;
+      order.forEach(function(k){
+        var g=groups[k];
+        var rows=g.items.slice().sort(function(a,b){return (parseFloat(a.len)||0)-(parseFloat(b.len)||0);}).map(function(b){
+          return [b.code||"",parseFloat(b.len)||"",teeth(b.type,b.len)||"",+b.qty||1];
+        });
+        if(y>700){ doc.addPage(); y=36; }
+        doc.autoTable({
+          startY:y, theme:"grid", margin:{top:36,left:40,right:40,bottom:36},
+          head:[[{content:(g.wl?g.wl+" ":"")+g.type+" belts",colSpan:4,styles:{fillColor:[46,117,182],halign:"center",fontSize:9}}],["Part No.","Length (mm)","Teeth","Qty"]],
+          body:rows,
+          headStyles:{fillColor:[31,56,100],textColor:255,halign:"center",fontSize:8},
+          styles:{halign:"center",fontSize:8,cellPadding:{top:1.5,bottom:1.5,left:4,right:4}},
+          didParseCell:function(d){ if(d.section==="body"&&(d.column.index===1||d.column.index===3)) d.cell.styles.textColor=[0,0,255]; }
+        });
+        y=doc.lastAutoTable.finalY+14;
+      });
+      dl.save({filename:"belt-inventory.pdf",data:doc.output("arraybuffer")}).catch(function(){});
+    }catch(e){}
+  }
+  async function exportXlsx(){
+    if(!dl||!window.ExcelJS||!belts.length) return;
+    try{
+      var groups={},order=[];
+      belts.forEach(function(b){
+        var w=parseFloat(b.width)||0,k=b.type+"|"+w;
+        if(!groups[k]){groups[k]={type:b.type,w:w,wl:wlabel(b.width),items:[]};order.push(k);}
+        groups[k].items.push(b);
+      });
+      order.sort(function(a,b){var x=groups[a],y=groups[b];return String(x.type).localeCompare(String(y.type))||x.w-y.w;});
+      var wb=new ExcelJS.Workbook();
+      var thin={style:"thin",color:{argb:"FFD0D0D0"}}, box={top:thin,left:thin,bottom:thin,right:thin};
+      var center={horizontal:"center",vertical:"middle"};
+      var solid=function(c){return {type:"pattern",pattern:"solid",fgColor:{argb:c}};};
+      order.forEach(function(k){
+        var g=groups[k], ws=wb.addWorksheet((g.type+(g.wl?" "+g.wl:"")).slice(0,31));
+        ws.columns=[{width:16},{width:14},{width:9},{width:8}];
+        ws.mergeCells("A1:D1");
+        var t=ws.getCell("A1");
+        t.value=(g.wl?g.wl+" ":"")+g.type+" belts";
+        t.font={bold:true,size:12,color:{argb:"FFFFFFFF"}}; t.fill=solid("FF2E75B6"); t.alignment=center;
+        ws.getRow(1).height=22;
+        var h=ws.addRow(["Part No.","Length (mm)","Teeth","Qty"]);
+        h.eachCell(function(c){c.font={bold:true,color:{argb:"FFFFFFFF"}}; c.fill=solid("FF1F3864"); c.alignment=center; c.border=box;});
+        var pitch=PITCH[g.type];
+        g.items.sort(function(a,b){return (parseFloat(a.len)||0)-(parseFloat(b.len)||0);}).forEach(function(b){
+          var L=parseFloat(b.len)||0, r=ws.addRow([b.code||"",L||"",null,+b.qty||1]);
+          r.getCell(3).value=(pitch&&L)?{formula:"ROUND(B"+r.number+"/"+pitch+",0)",result:teeth(b.type,b.len)}:"";
+          r.eachCell({includeEmpty:true},function(c,col){
+            c.alignment=center; c.border=box;
+            if(col===2||col===4) c.font={color:{argb:"FF0000FF"}};
+          });
+        });
+        ws.views=[{state:"frozen",ySplit:2}];
+      });
+      var buf=await wb.xlsx.writeBuffer();
+      dl.save({filename:"belt-inventory.xlsx",data:buf}).then(function(){markBackup();}).catch(function(){});
+    }catch(e){}
+  }
+  var pending=[];
+  function cellVal(c){
+    var v=c.value;
+    if(v&&typeof v==="object"){
+      if("result" in v) v=v.result;
+      else if(v.richText) v=v.richText.map(function(r){return r.text;}).join("");
+    }
+    return v;
+  }
+  function showImp(msg,canApply){
+    $("impmsg").textContent=msg;
+    $("impreplace").hidden=!canApply; $("impadd").hidden=!canApply;
+    $("imp").hidden=false;
+  }
+  async function readImport(file){
+    try{
+      var wb=new ExcelJS.Workbook();
+      await wb.xlsx.load(await file.arrayBuffer());
+      var out=[],n=0;
+      wb.eachSheet(function(ws){
+        var m=/^(\S+)\s*(.*)$/.exec(String(ws.name).trim());
+        if(!m||!PITCH[m[1]]) return;
+        var type=m[1], wl=m[2].trim(), width=(wl===".5 inch")?"12.7 mm":wl;
+        ws.eachRow(function(row,i){
+          if(i<3) return;
+          var L=parseFloat(cellVal(row.getCell(2))), q=parseInt(cellVal(row.getCell(4)),10), code=cellVal(row.getCell(1));
+          if(!(L>0)) return;
+          out.push({id:Date.now()+(n++),type:type,width:width,code:code?String(code).trim():"",len:String(L),qty:q>0?q:1});
+        });
+      });
+      pending=out;
+      if(out.length){
+        var total=out.reduce(function(s,b){return s+b.qty;},0);
+        showImp("Found "+out.length+" entries ("+total+" belts) in "+file.name+". What should I do with them?",true);
+      } else {
+        showImp("I couldn't find any belts in that file. Use a file exported from this page.",false);
+      }
+    }catch(e){
+      pending=[];
+      showImp("I couldn't read that file. Use an .xlsx file exported from this page.",false);
+    }
+  }
+  function applyImport(){ pending=[]; endEdit(); merge(); save(); render(); $("imp").hidden=true; }
+  $("import").hidden=!window.ExcelJS;
+  $("import").addEventListener("click",function(){ $("file").click(); });
+  $("file").addEventListener("change",function(){ var f=this.files&&this.files[0]; this.value=""; if(f) readImport(f); });
+  $("impreplace").addEventListener("click",function(){ belts=pending; applyImport(); });
+  $("impadd").addEventListener("click",function(){ belts=belts.concat(pending); applyImport(); });
+  $("impcancel").addEventListener("click",function(){ pending=[]; $("imp").hidden=true; });
+  function parseBatchLine(line){
+    var s=line.trim(); if(!s) return null;
+    var tk=s.replace(/,/g," ").split(/\s+/), q=1, rec;
+    var xq=function(t){var m=/^[x×*](\d+)$|^(\d+)[x×*]$/i.exec(t||"");return m?parseInt(m[1]||m[2],10):null;};
+    var p=parseCode(tk[0]);
+    if(p){
+      if(tk[1]){
+        var n=xq(tk[1]); if(n===null&&/^\d+$/.test(tk[1])) n=parseInt(tk[1],10);
+        if(n===null||tk.length>2) return false;
+        q=n;
+      }
+      rec={type:p.type,width:p.width,len:p.len,code:autoCode(p.type,p.width,p.len)};
+    } else {
+      var type=tk[0].toUpperCase(), L=parseFloat(tk[1]);
+      if(!PITCH[type]||type==="HTD-3M"||!(L>0)) return false;
+      var width="", i=2;
+      if(type==="RT25") width="12.7 mm";
+      else { var w=parseInt(tk[2],10); if(w!==9&&w!==15) return false; width=w+" mm"; i=3; }
+      for(;i<tk.length;i++){ var n2=xq(tk[i]); if(n2===null) return false; q=n2; }
+      rec={type:type,width:width,len:String(L),code:autoCode(type,width,String(L))};
+    }
+    rec.qty=q>0?q:1;
+    return rec;
+  }
+  $("batchbtn").addEventListener("click",function(){ $("batch").hidden=!$("batch").hidden; if(!$("batch").hidden) $("btxt").focus(); });
+  $("bclose").addEventListener("click",function(){ $("batch").hidden=true; });
+  $("badd").addEventListener("click",function(){
+    var good=[], bad=[], n=0;
+    $("btxt").value.split(/\r?\n/).forEach(function(l){
+      var r=parseBatchLine(l);
+      if(r===null) return;
+      if(r===false) bad.push(l.trim()); else { r.id=Date.now()+(n++); good.push(r); }
+    });
+    if(good.length){ belts=belts.concat(good); merge(); save(); render(); }
+    var total=good.reduce(function(s,b){return s+b.qty;},0), msg;
+    if(good.length) msg="Added "+good.length+(good.length===1?" line (":" lines (")+total+(total===1?" belt).":" belts).")+(bad.length?" I couldn't read "+bad.length+(bad.length===1?" line":" lines")+". They're left in the box so you can fix them.":"");
+    else msg=bad.length?"I couldn't read those lines. Check the examples above.":"Paste some belts first.";
+    $("btxt").value=bad.join("\n");
+    $("bmsg").textContent=msg; $("bmsg").hidden=false;
+  });
+  $("export").addEventListener("change",function(){
+    var v=this.value; this.value="";
+    if(v==="xlsx") exportXlsx(); else if(v==="pdf") exportPdf();
+  });
+  try{
+    if(window.claude&&claude.use){
+      claude.use("downloads").then(function(d){ if(d&&(window.ExcelJS||window.jspdf)){dl=d;$("export").hidden=false;} }).catch(function(){});
+    }
+  }catch(e){}
+  load(); merge(); save(); render();
+})();
+</script>
+<script>
+(function(){
+  var KEY="belt-wall-v1", PAD=20;
+  var S={w:48,h:24,cols:48,rows:24,cell:26,hooks:[],sel:null,mode:"select",nid:1};
+  var TC={"HTD-5M":"#4cc9a0","RT25":"#f0a35b","GT3":"#b48cf0","Other":"#8a93a6"};
+  var WC={"9 mm":"#e8d44d","15 mm":"#4fc3f7",".5 inch":"#f06fa8"};
+  S.rotNew=false;
+  var drag=null, clearT=null, noteT=null, INV=[], wantCustom=false;
+  var $=function(i){return document.getElementById(i)};
+  var X=function(i){return document.getElementById(i)};
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function frac(mm){
+    var inch=mm/25.4, w=Math.floor(inch), n=Math.round((inch-w)*16), f="", d=16, s=[];
+    if(n===16){ w++; n=0; }
+    if(n){ while(n%2===0){ n/=2; d/=2; } f=n+"/"+d; }
+    if(w) s.push(w);
+    if(f) s.push(f);
+    if(!s.length) s.push("0");
+    return s.join(" ")+" in";
+  }
+
+  function load(){
+    try{
+      var r=JSON.parse(localStorage.getItem(KEY)||"null");
+      if(r&&r.hooks){ S.w=r.w||r.cols||48; S.h=r.h||r.rows||24; S.cols=Math.floor(S.w); S.rows=Math.floor(S.h); S.cell=r.cell||26; S.hooks=r.hooks; S.nid=r.nid||1; }
+    }catch(e){}
+    S.hooks.forEach(function(h){ if(h.id>=S.nid) S.nid=h.id+1; });
+    S.hooks.forEach(function(h){ if(h.kind==="panel"&&h.v!==2){ var n=Math.max(1,Math.ceil((calc().T+2*wOf(h.width)+12)/25.4)); h.r=Math.max(0,h.r-Math.floor((n-1)/2)); h.rot=true; h.v=2; h.pwm=false; h.pw=autoPw(h.q||1,h.width); } });
+    S.hooks.forEach(function(h){ if(h.kind==="panel"&&h.v<3){ if(!(h.q>=10)) h.q=10; if(!h.pwm) h.pw=autoPw(h.q,h.width); h.v=3; } });
+  }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify({w:S.w,h:S.h,cols:S.cols,rows:S.rows,cell:S.cell,hooks:S.hooks,nid:S.nid})); }catch(e){} }
+  function byId(id){ for(var i=0;i<S.hooks.length;i++) if(S.hooks[i].id===id) return S.hooks[i]; return null; }
+
+  /* panel math, shared with the calculator inputs */
+  function calc(){ var T=(parseFloat(X("pc-t").value)||0.75)*25.4, fi=X("pc-f").value, of=parseFloat(X("pc-o").value); return {T:T, d:(isFinite(of)&&of>=0)?of:0, trim:parseFloat(X("pc-s").value)||0, f:(fi!==""&&isFinite(parseFloat(fi)))?Math.max(0,Math.min(T/2,parseFloat(fi)*25.4)):T/2}; }
+  function wallH(){ var wm=parseFloat(document.getElementById("pc-wi").value)||9; return calc().T+2*wm+12; }
+  function dimsIn(h){ var k=calc(), a=Math.max(.25,(Math.max(6,pLen(h))+2*(k.d+1.9))/25.4), b=wallH()/25.4; return h.rot?{a:b,b:a}:{a:a,b:b}; }
+  function colsOf(h){ return Math.max(1,Math.ceil(dimsIn(h).a-1e-6)); }
+  function rowsFor(h){ return Math.max(1,Math.ceil(dimsIn(h).b-1e-6)); }
+  function pLen(h){ var k=calc(); return h.L/2-k.T+4*k.f-Math.PI*(k.f+k.d)-k.trim; }
+  function fp(h,c,r){
+    if(c===undefined){ c=h.c; r=h.r; }
+    if(h.kind==="panel"){ return {c0:c,r0:r,c1:c+colsOf(h)-1,r1:r+rowsFor(h)-1}; }
+    return {c0:c,r0:r,c1:c,r1:r};
+  }
+  function hit(a,b){ return a.c0<=b.c1&&b.c0<=a.c1&&a.r0<=b.r1&&b.r0<=a.r1; }
+  function fits(h,c,r){
+    var f=fp(h,c,r);
+    if(f.c0<0||f.r0<0||f.c1>=S.cols||f.r1>=S.rows) return false;
+    for(var i=0;i<S.hooks.length;i++){ var o=S.hooks[i]; if(o.id!==h.id&&hit(f,fp(o))) return false; }
+    return true;
+  }
+  function hookAt(c,r){
+    var cell={c0:c,r0:r,c1:c,r1:r};
+    for(var i=0;i<S.hooks.length;i++) if(hit(cell,fp(S.hooks[i]))) return S.hooks[i];
+    return null;
+  }
+  function inb(c,r){ return c>=0&&r>=0&&c<S.cols&&r<S.rows; }
+  var PITCH={"HTD-5M":5,"HTD-3M":3,"GT3":3,"RT25":6.35};
+  function teethOf(t,L){ var p=PITCH[t]; return p?Math.round(L/p):""; }
+  function k0(){ return calc(); }
+  function decIn(mm){ return +(mm/25.4).toFixed(3)+" in"; }
+  function plIn(h){ var p=pLen(h); return p>0?String(+(p/25.4).toFixed(3)):"0"; }
+  function parseIn(s){ s=String(s).trim(); var m=/^(?:(\d+)\s+)?(\d+)\/(\d+)$/.exec(s); if(m) return (m[1]?+m[1]:0)+(+m[2])/(+m[3]); return parseFloat(s); }
+  function wOf(width){ return (width===".5 inch"||width==="12.7 mm")?12.7:(parseFloat(width)||9); }
+  function autoPw(q,width){ var w=wOf(width); return Math.max(1,Math.min(24,Math.ceil((q*w+6)/25.4))); }
+  function pwIn(h){ if(h.pwm===true) return h.pw||3; var qq=Math.max(1,parseInt(document.getElementById("pc-q").value,10)||10), ww=parseFloat(document.getElementById("pc-wi").value)||9; return Math.min(240,(qq*ww+6)/25.4); }
+  function pinfo(h){ var pl=pLen(h); return "Front view: panel "+(pl>0?decIn(pl):"too short")+" long \u00b7 "+frac(k0().T)+" thick \u00b7 wall height "+decIn(wallH())+" \u00b7 takes "+colsOf(h)+" \u00d7 "+rowsFor(h)+" holes ("+(h.rot?"turned 90\u00b0":"length across")+")"; }
+
+  function draw(){
+    var C=S.cell, W=S.w*C+PAD, H=S.h*C+PAD, s="", c, r;
+    var svg=$("wwall");
+    svg.setAttribute("width",W); svg.setAttribute("height",H); svg.setAttribute("viewBox","0 0 "+W+" "+H);
+    s+='<rect x="'+PAD+'" y="'+PAD+'" width="'+(W-PAD)+'" height="'+(H-PAD)+'" rx="6" fill="#23262c"/>';
+    for(c=0;c<S.cols;c++) if(c%5===0) s+='<text x="'+(PAD+(c+.5)*C)+'" y="'+(PAD-7)+'" font-size="10" text-anchor="middle" fill="#9a9aa6">'+(c+1)+'</text>';
+    for(r=0;r<S.rows;r++) if(r%5===0) s+='<text x="'+(PAD-6)+'" y="'+(PAD+(r+.5)*C+3)+'" font-size="10" text-anchor="end" fill="#9a9aa6">'+(r+1)+'</text>';
+    var hr=Math.max(1.2,C*.09).toFixed(1);
+    for(r=0;r<S.rows;r++) for(c=0;c<S.cols;c++) s+='<circle cx="'+(PAD+(c+.5)*C)+'" cy="'+(PAD+(r+.5)*C)+'" r="'+hr+'" fill="#08080a"/>';
+    var cnt={};
+    S.hooks.forEach(function(h){ var f=fp(h); for(var yy=f.r0;yy<=f.r1;yy++) for(var xx=f.c0;xx<=f.c1;xx++){ var k=xx+","+yy; cnt[k]=(cnt[k]||0)+1; } });
+    function bad(h){ var f=fp(h); for(var yy=f.r0;yy<=f.r1;yy++) for(var xx=f.c0;xx<=f.c1;xx++) if(cnt[xx+","+yy]>1) return true; return false; }
+    var k=calc();
+    S.hooks.forEach(function(h){
+      var f=fp(h), isBad=bad(h), fill=TC[h.type]||TC.Other, ring=WC[h.width]||"#0a0a0c", lab=String(h.label);
+      var zx=PAD+f.c0*C, zy=PAD+f.r0*C, zw=(f.c1-f.c0+1)*C, zh=(f.r1-f.r0+1)*C, ttl, body;
+      if(h.kind==="panel"){
+        var dm=dimsIn(h), bw=dm.a*C, bh=dm.b*C, sc=C/25.4, rot=!!h.rot, lp=Math.max(6,pLen(h))*sc, tp=k.T*sc, dd=k.d*sc, bm=Math.max(1.5,3.8*sc), fr=k.f*sc, cx=zx+bw/2, cy=zy+bh/2, rw=rot?tp:lp, rh=rot?lp:tp;
+        var fs=Math.max(7,Math.min(tp*.55,C*.4,16)), tth=teethOf(h.type,h.L), plab=String(h.type||"")+(tth>0?" \u00b7 "+tth+" teeth":""), tl=(plab.length*fs*.62>lp-8)?' textLength="'+Math.max(4,lp-8).toFixed(1)+'" lengthAdjust="spacingAndGlyphs"':'';
+        ttl=(lab||"(no label)")+" - panel - "+h.type+(h.width?" - "+h.width:"")+" - "+pinfo(h);
+        body='<rect x="'+zx+'" y="'+zy+'" width="'+bw.toFixed(2)+'" height="'+bh.toFixed(2)+'" rx="3" fill="rgba(255,255,255,.05)" stroke="'+(isBad?"#ff6b6b":"#4a4d55")+'" stroke-dasharray="4 3"/>'+
+          '<rect x="'+(cx-rw/2).toFixed(2)+'" y="'+(cy-rh/2).toFixed(2)+'" width="'+rw.toFixed(2)+'" height="'+rh.toFixed(2)+'" rx="'+fr.toFixed(2)+'" fill="#c8a26b" stroke="#8a6a3b" stroke-width="1"/>'+
+          '<rect x="'+(cx-rw/2-dd).toFixed(2)+'" y="'+(cy-rh/2-dd).toFixed(2)+'" width="'+(rw+2*dd).toFixed(2)+'" height="'+(rh+2*dd).toFixed(2)+'" rx="'+(fr+dd).toFixed(2)+'" fill="none" stroke="'+fill+'" stroke-width="'+bm.toFixed(2)+'" opacity=".95"/>'+
+          '<text x="'+cx.toFixed(2)+'" y="'+(cy+fs*.35).toFixed(2)+'" font-size="'+fs.toFixed(1)+'" font-weight="700" text-anchor="middle" fill="#2a1f0e"'+tl+(rot?' transform="rotate(-90 '+cx.toFixed(2)+' '+cy.toFixed(2)+')"':'')+'>'+esc(plab)+'</text>';
+      } else {
+        var x=zx+C*.04, y=zy+C*.15, w=C*.92, hh=C*.7, fs2=Math.max(7,C*.34);
+        var tl2=(lab.length*fs2*.62>w-4)?' textLength="'+(w-4).toFixed(1)+'" lengthAdjust="spacingAndGlyphs"':'';
+        ttl=(lab||"(no label)")+" - "+h.type+(h.width?" - "+h.width:"");
+        body='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" rx="3" fill="'+fill+'" stroke="'+(isBad?"#ff6b6b":ring)+'" stroke-width="'+Math.max(1.5,C*.08).toFixed(1)+'"/>'+
+          '<text x="'+(x+w/2)+'" y="'+(y+hh/2+fs2*.35)+'" font-size="'+fs2.toFixed(1)+'" font-weight="700" text-anchor="middle" fill="#0a0a0c"'+tl2+'>'+esc(lab)+'</text>';
+      }
+      s+='<g class="hook" data-id="'+h.id+'"><title>'+esc(ttl)+'</title>'+body;
+      if(h.id===S.sel){ var ow=zw,oh=zh; if(h.kind==="panel"){ var dd=dimsIn(h); ow=dd.a*C; oh=dd.b*C; } s+='<rect x="'+(zx-2)+'" y="'+(zy-2)+'" width="'+(ow+4)+'" height="'+(oh+4)+'" rx="5" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 3"/>'; }
+      s+='</g>';
+    });
+    svg.innerHTML=s;
+  }
+
+  function sync(){
+    var h=byId(S.sel), ed=$("wed"), pe=ed.querySelectorAll("[data-pe]"), i;
+    if(!h){ ed.hidden=true; }
+    else {
+      ed.hidden=false;
+      $("welab").value=h.label; $("wetype").value=h.type; $("wewid").value=h.width||"";
+      $("wepos").textContent=(h.kind==="panel"?"Panel at ":"Hook at ")+"hole "+(h.c+1)+" across, "+(h.r+1)+" down";
+      for(i=0;i<pe.length;i++) pe[i].hidden=(h.kind!=="panel");
+      if(h.kind==="panel"){ $("wepw").value=+pwIn(h).toFixed(2); $("weL").value=h.L; $("weq").value=h.q||1; $("wepinfo").textContent=pinfo(h); $("weT").value=teethOf(h.type,h.L); $("wePl").value=plIn(h); }
+    }
+    var by={}, np=0, nh=0;
+    S.hooks.forEach(function(k){ by[k.type]=(by[k.type]||0)+1; if(k.kind==="panel") np++; else nh++; });
+    var bits=[]; if(nh||!np) bits.push(nh+(nh===1?" hook":" hooks")); if(np) bits.push(np+(np===1?" panel":" panels"));
+    $("wstats").textContent=bits.join(" \u00b7 ")+Object.keys(by).sort().map(function(t){return " \u00b7 "+t+" "+by[t];}).join("");
+  }
+  function refresh(){ draw(); sync(); save(); }
+  function note(msg){ $("wstats").textContent=msg; clearTimeout(noteT); noteT=setTimeout(sync,2200); }
+
+  function numeric(v){ return /^\d+(\.\d+)?$/.test(v); }
+  function setLabel(n){ $("wlab").value=String(+n.toFixed(2)); }
+  function newHook(c,r,label){ var h={id:S.nid++,kind:"hook",c:c,r:r,label:label,type:$("wtype").value,width:$("wwid").value}; S.hooks.push(h); return h; }
+
+  function loadInv(){
+    var raw=[], prev=$("wbelt").value;
+    try{ raw=JSON.parse(localStorage.getItem("mech-belts-v1")||"[]")||[]; }catch(e){}
+    INV=raw.filter(function(b){return parseFloat(b.len)>0;}).sort(function(a,b){return parseFloat(a.len)-parseFloat(b.len);});
+    var o='<option value="custom">Custom length</option>';
+    INV.forEach(function(b,i){ var wl=b.width==="12.7 mm"?".5 inch":(b.width||""); o+='<option value="'+i+'">'+esc((b.code||(parseFloat(b.len)+" mm"))+" \u00b7 "+b.type+(wl?" "+wl:"")+" \u00b7 qty "+(+b.qty||1))+'</option>'; });
+    $("wbelt").innerHTML=o;
+    if(prev&&prev!=="custom"&&$("wbelt").querySelector('option[value="'+prev+'"]')) $("wbelt").value=prev; else $("wbelt").value=(wantCustom||!INV.length)?"custom":"0";
+    custom();
+  }
+  function custom(){ var c=$("wbelt").value==="custom"; $("wlL").hidden=!c; $("wlT").hidden=!c; $("wlq").hidden=!c; }
+  function addPanel(c,r){
+    var v=$("wbelt").value, L, q, type, width, label;
+    if(v!=="custom"&&INV[+v]){ var b=INV[+v]; L=parseFloat(b.len); q=10; type=b.type; width=b.width||""; label=b.code||String(L); }
+    else { L=parseFloat($("wpL").value); q=Math.max(10,parseInt($("wpq").value,10)||10); if(!(L>0)){ note("Enter a belt length first."); return; } type=$("wtype").value; width=$("wwid").value; label=$("wlab").value.trim()||String(L); }
+    var h={id:S.nid,kind:"panel",c:c,r:r,label:label,type:type,width:width,L:L,q:q,pw:(parseFloat($("wppw").value)>0?Math.min(24,Math.round(parseFloat($("wppw").value)*100)/100):autoPw(q,width))};
+    h.pwm=parseFloat($("wppw").value)>0; h.rot=!!S.rotNew; h.v=3;
+    if(!fits(h,c,r)){ note("Not enough room for that panel there."); return; }
+    S.nid++; S.hooks.push(h); S.sel=h.id;
+    if(v!=="custom"&&+v<INV.length-1) $("wbelt").value=String(+v+1);
+    custom(); refresh();
+  }
+
+  function cellOf(e){
+    var rc=$("wwall").getBoundingClientRect(), c=Math.floor((e.clientX-rc.left-PAD)/S.cell), r=Math.floor((e.clientY-rc.top-PAD)/S.cell);
+    return inb(c,r)?{c:c,r:r}:null;
+  }
+
+  $("wwall").addEventListener("pointerdown",function(e){
+    var g=e.target.closest&&e.target.closest(".hook"), p=cellOf(e), v, st, h;
+    if(g&&(S.mode==="panel"||S.mode==="add"||S.mode==="run")){
+      S.sel=+g.getAttribute("data-id"); h=byId(S.sel); drag=p&&h?{id:S.sel,dc:p.c-h.c,dr:p.r-h.r}:null; try{ $("wwall").setPointerCapture(e.pointerId); }catch(x){}
+      draw(); sync(); return;
+    }
+    if(S.mode==="select"){
+      if(g){ S.sel=+g.getAttribute("data-id"); h=byId(S.sel); drag=p&&h?{id:S.sel,dc:p.c-h.c,dr:p.r-h.r}:null; try{ $("wwall").setPointerCapture(e.pointerId); }catch(x){} }
+      else S.sel=null;
+      draw(); sync();
+    } else if(S.mode==="erase"){
+      if(g){ var id=+g.getAttribute("data-id"); S.hooks=S.hooks.filter(function(k){return k.id!==id;}); if(S.sel===id) S.sel=null; refresh(); }
+    } else if(S.mode==="add"){
+      if(!g&&p&&!hookAt(p.c,p.r)){
+        v=$("wlab").value.trim(); st=parseFloat($("wstep").value);
+        S.sel=newHook(p.c,p.r,v).id;
+        if(numeric(v)&&!isNaN(st)) setLabel(parseFloat(v)+st);
+        refresh();
+      }
+    } else if(S.mode==="panel"){
+      if(!g&&p) addPanel(p.c,p.r);
+    } else if(S.mode==="run"){
+      if(!g&&p){
+        v=$("wlab").value.trim(); st=parseFloat($("wstep").value)||0;
+        var n=Math.max(1,Math.min(60,parseInt($("wcnt").value,10)||1)), down=$("wdir").value==="down", num=numeric(v), base=parseFloat(v);
+        for(var i=0;i<n;i++){
+          var c=p.c+(down?0:i), r=p.r+(down?i:0);
+          if(!inb(c,r)) break;
+          if(hookAt(c,r)) continue;
+          newHook(c,r,num?String(+(base+i*st).toFixed(2)):v);
+        }
+        if(num) setLabel(base+n*st);
+        S.sel=null; refresh();
+      }
+    }
+  });
+  $("wwall").addEventListener("pointermove",function(e){
+    if(!drag) return;
+    var p=cellOf(e), h=byId(drag.id); if(!p||!h) return;
+    var nc=p.c-drag.dc, nr=p.r-drag.dr;
+    if(nc===h.c&&nr===h.r) return;
+    var tries=[[nc,nr],[nc,h.r],[h.c,nr]], i;
+    for(i=0;i<tries.length;i++){ if((tries[i][0]!==h.c||tries[i][1]!==h.r)&&fits(h,tries[i][0],tries[i][1])){ h.c=tries[i][0]; h.r=tries[i][1]; draw(); sync(); return; } }
+  });
+  function endDrag(){ if(drag){ drag=null; save(); } }
+  $("wwall").addEventListener("pointerup",endDrag);
+  $("wwall").addEventListener("pointercancel",endDrag);
+
+  $("wmodes").addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("button[data-mode]"); if(!b) return;
+    S.mode=b.getAttribute("data-mode");
+    Array.prototype.forEach.call($("wmodes").children,function(x){ x.classList.toggle("on",x===b); });
+    $("wcntl").hidden=$("wdirl").hidden=(S.mode!=="run");
+    $("wprow").hidden=(S.mode!=="panel");
+    if(S.mode==="panel") loadInv();
+  });
+  $("wprot").addEventListener("click",function(){ S.rotNew=!S.rotNew; this.textContent=S.rotNew?"Length: down":"Length: across"; });
+  $("wbelt").addEventListener("change",function(){ wantCustom=(this.value==="custom"); custom(); });
+  $("wtype").addEventListener("change",function(){ if(this.value==="RT25") $("wwid").value=".5 inch"; var p=PITCH[this.value], L=parseFloat($("wpL").value); $("wpT").value=(p&&L>0)?Math.round(L/p):""; });
+  $("wpL").addEventListener("input",function(){ var p=PITCH[$("wtype").value], L=parseFloat(this.value); $("wpT").value=(p&&L>0)?Math.round(L/p):""; });
+  $("wpT").addEventListener("input",function(){ var p=PITCH[$("wtype").value], t=parseInt(this.value,10); if(p&&t>0) $("wpL").value=+(t*p).toFixed(2); });
+
+  $("welab").addEventListener("input",function(){ var h=byId(S.sel); if(h){ h.label=this.value; draw(); save(); } });
+  $("wetype").addEventListener("change",function(){
+    var h=byId(S.sel); if(!h) return;
+    h.type=this.value; if(h.type==="RT25"){ h.width=".5 inch"; $("wewid").value=h.width; }
+    draw(); sync(); save();
+  });
+  $("wewid").addEventListener("change",function(){ var h=byId(S.sel); if(h){ var oldW=h.width,oldPw=h.pw; if(h.kind==="panel"&&!(h.pwm!==undefined?h.pwm:(h.pw!==autoPw(h.q||1,oldW)))){ h.width=this.value; h.pw=autoPw(h.q||1,h.width); h.pwm=false; if(!fits(h,h.c,h.r)){ h.width=oldW; h.pw=oldPw; this.value=oldW; note("Not enough room for that change."); return; } } else h.width=this.value; refresh(); } });
+  function panelEdit(field,el,min,max){
+    el.addEventListener("change",function(){
+      var h=byId(S.sel); if(!h||h.kind!=="panel") return;
+      var old=h[field], oldPw=h.pw, oldM=h.pwm, v=parseFloat(this.value);
+      if(field==="pw"&&this.value.trim()===""){ h.pwm=false; h.pw=autoPw(h.q||1,h.width); if(!fits(h,h.c,h.r)){ h.pw=oldPw; h.pwm=oldM; this.value=+pwIn(h).toFixed(2); note("Not enough room for that change."); return; } refresh(); return; }
+      if(!(v>=min)){ this.value=(field==="pw")?+pwIn(h).toFixed(2):old; return; }
+      if(field==="pw"){ h.pw=Math.min(max,Math.round(v*100)/100); h.pwm=true; } else h[field]=Math.min(max,Math.round(v));
+      if(field==="q"){ h.pw=autoPw(h.q,h.width); h.pwm=false; }
+      if(!fits(h,h.c,h.r)){ h[field]=old; h.pw=oldPw; h.pwm=oldM; this.value=(field==="pw")?+pwIn(h).toFixed(2):old; note("Not enough room for that change."); return; }
+      refresh();
+    });
+  }
+  panelEdit("pw",$("wepw"),0.25,24); panelEdit("L",$("weL"),20,2000); panelEdit("q",$("weq"),10,99);
+  $("weT").addEventListener("change",function(){
+    var h=byId(S.sel); if(!h||h.kind!=="panel") return;
+    var p=PITCH[h.type], v=parseInt(this.value,10);
+    if(!p||!(v>0)){ sync(); return; }
+    h.L=Math.round(v*p*100)/100; refresh();
+  });
+  $("wePl").addEventListener("change",function(){
+    var h=byId(S.sel); if(!h||h.kind!=="panel") return;
+    var inch=parseIn(this.value); if(!(inch>0)){ sync(); return; }
+    var k=calc(), L=2*(inch*25.4+k.trim)+2*k.T-8*k.f+2*Math.PI*(k.f+k.d), p=PITCH[h.type];
+    if(p) L=Math.round(L/p)*p;
+    h.L=Math.round(L*100)/100; refresh();
+  });
+  $("wed").addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("button[data-dx]"), h=byId(S.sel); if(!b||!h) return;
+    var c=h.c+(+b.getAttribute("data-dx")), r=h.r+(+b.getAttribute("data-dy"));
+    if(fits(h,c,r)){ h.c=c; h.r=r; refresh(); }
+  });
+  $("wrot").addEventListener("click",function(){
+    var h=byId(S.sel); if(!h||h.kind!=="panel") return;
+    h.rot=!h.rot;
+    if(!fits(h,h.c,h.r)){
+      var d=dimsIn(h), c=h.c, r=h.r, ok=false;
+      c=Math.max(0,Math.min(c,S.cols-colsOf(h))); r=Math.max(0,Math.min(r,S.rows-rowsFor(h)));
+      if(fits(h,c,r)){ h.c=c; h.r=r; ok=true; }
+      if(!ok){ h.rot=!h.rot; note("Not enough room to rotate there."); return; }
+    }
+    refresh();
+  });
+  $("wdel").addEventListener("click",function(){
+    S.hooks=S.hooks.filter(function(h){return h.id!==S.sel;}); S.sel=null; refresh();
+  });
+  document.addEventListener("keydown",function(e){
+    if((e.key==="Delete"||e.key==="Backspace")&&S.sel!==null&&$("wwall").getClientRects().length>0&&/^(BODY|svg|SVG)$/.test(document.activeElement.tagName)){
+      e.preventDefault(); S.hooks=S.hooks.filter(function(h){return h.id!==S.sel;}); S.sel=null; refresh();
+    }
+  });
+
+  function resize(){
+    var maxC=0,maxR=0; S.hooks.forEach(function(h){ var f=fp(h); if(f.c1>maxC) maxC=f.c1; if(f.r1>maxR) maxR=f.r1; });
+    S.w=Math.max(maxC+1,Math.min(120,Math.round((parseFloat($("wcols").value)||48)*4)/4)); S.cols=Math.floor(S.w);
+    S.h=Math.max(maxR+1,Math.min(120,Math.round((parseFloat($("wrows").value)||24)*4)/4)); S.rows=Math.floor(S.h);
+    $("wcols").value=S.w; $("wrows").value=S.h; draw(); save();
+  }
+  $("wcols").addEventListener("change",resize);
+  $("wrows").addEventListener("change",resize);
+  $("wzoom").addEventListener("input",function(){ S.cell=+this.value; draw(); save(); });
+  $("wfit").addEventListener("click",function(){
+    S.cell=Math.max(12,Math.min(48,Math.floor(($("wscroll").clientWidth-PAD-4)/S.w)));
+    $("wzoom").value=S.cell; draw(); save();
+  });
+  $("wclear").addEventListener("click",function(){
+    var b=this;
+    if(!clearT){ b.textContent="Click again to clear everything"; clearT=setTimeout(function(){ b.textContent="Clear all"; clearT=null; },3500); return; }
+    clearTimeout(clearT); clearT=null; b.textContent="Clear all"; S.hooks=[]; S.sel=null; refresh();
+  });
+  ["pc-t","pc-s","pc-f","pc-o","pc-q","pc-wi"].forEach(function(i){ X(i).addEventListener("input",function(){ draw(); sync(); }); });
+  X("tab-wall").addEventListener("click",loadInv);
+  window.addEventListener("hashchange",loadInv);
+
+  load();
+  $("wcols").value=S.w; $("wrows").value=S.h; $("wzoom").value=S.cell;
+  loadInv(); draw(); sync();
+})();
+</script>
+<script>
+(function(){
+  function g(i){return document.getElementById(i);}
+  function apply(w){
+    g("view-inv").hidden=w; g("view-wall").hidden=!w;
+    g("tab-inv").classList.toggle("on",!w); g("tab-wall").classList.toggle("on",w);
+  }
+  function go(w){ try{ location.hash=w?"wall":"inventory"; }catch(e){} apply(w); }
+  g("tab-inv").addEventListener("click",function(){ go(false); });
+  g("tab-wall").addEventListener("click",function(){ go(true); });
+  window.addEventListener("hashchange",function(){ apply(location.hash==="#wall"); });
+  apply(location.hash==="#wall");
+})();
+</script>
+<script>
+(function(){
+  var g=function(i){return document.getElementById(i);};
+  var PITCH={"HTD-5M":5,"HTD-3M":3,"GT3":3,"RT25":6.35}, last="te";
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function frac(mm){
+    var inch=mm/25.4, w=Math.floor(inch), n=Math.round((inch-w)*16), f="", d=16, s=[];
+    if(n===16){ w++; n=0; }
+    if(n){ while(n%2===0){ n/=2; d/=2; } f=n+"/"+d; }
+    if(w) s.push(w);
+    if(f) s.push(f);
+    if(!s.length) s.push("0");
+    return s.join(" ")+" in";
+  }
+  function both(mm){ return Math.round(mm)+" mm ("+frac(mm)+")"; }
+  var TCOL={"HTD-5M":"#4cc9a0","RT25":"#f0a35b","GT3":"#b48cf0"};
+  function drawPanel(o){
+    var svg=g("pc-draw"), col=TCOL[o.type]||"#8a93a6", s="", N=o.q, w=o.w, P=o.P, T=o.T, W=N*w+6, H=o.H, bt=3.8;
+    var ink="#cfd2dc", dim="#9a9aa6", wood="#c8a26b", woodEdge="#8a6a3b", wall="#3a3d45";
+    function ln(x1,y1,x2,y2){ return '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+dim+'" stroke-width="1"/>'; }
+    function tx(x,y,t,a,sz,c){ return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-size="'+(sz||12)+'" text-anchor="'+(a||"middle")+'" fill="'+(c||ink)+'">'+esc(t)+'</text>'; }
+    function R(x,y,wd,ht,fill,stroke,extra){ return '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+Math.max(0,wd).toFixed(1)+'" height="'+Math.max(0,ht).toFixed(1)+'" fill="'+fill+'" stroke="'+(stroke||"none")+'" '+(extra||"")+'/>'; }
+    /* top view: wall at the bottom, belts run parallel to it */
+    s+=tx(20,22,"Top view","start",13,"#fff");
+    var sT=Math.min(380/P,200/W), pw=P*sT, ph=W*sT, x0=350-pw/2, yb=262, y0=yb-ph, ex=Math.max(2,(o.d+bt/2)*sT), i;
+    s+=R(x0-34,yb,pw+68,14,wall)+tx(350,yb+11,"Wall","middle",10,dim)+R(x0,y0,pw,ph,wood,woodEdge);
+    for(i=0;i<N;i++) s+=R(x0-ex,yb-(3+(i+1)*w)*sT,pw+2*ex,w*sT,col,"#0a0a0c",'stroke-width=".6" opacity=".92"');
+    var yd=yb+32, xr=x0+pw+ex+16;
+    s+=ln(x0,yd,x0+pw,yd)+ln(x0,yd-4,x0,yd+4)+ln(x0+pw,yd-4,x0+pw,yd+4)+tx(350,yd+16,"Length "+both(P));
+    s+=ln(xr,y0,xr,yb)+ln(xr-4,y0,xr+4,y0)+ln(xr-4,yb,xr+4,yb)+tx(xr+8,y0+ph/2-2,"Width for "+N+(N===1?" belt":" belts"),"start",11)+tx(xr+8,y0+ph/2+13,both(W),"start",11);
+    /* front view: the wall is the backdrop */
+    s+=tx(20,346,"Front view","start",13,"#fff");
+    var f=o.f, sS=Math.min(340/P,120/H), cy=428, x0s=350-P*sS/2, x1s=x0s+P*sS, bm=Math.max(2,bt*sS), dd=o.d*sS, mg=dd+bm/2, zh=H*sS, th=T*sS, fr=f*sS, e=Math.max(.5,dd-bm*.3);
+    s+=R(x0s-mg-20,cy-zh/2-14,P*sS+2*mg+40,zh+28,wall);
+    s+='<rect x="'+(x0s-mg).toFixed(1)+'" y="'+(cy-zh/2).toFixed(1)+'" width="'+(P*sS+2*mg).toFixed(1)+'" height="'+zh.toFixed(1)+'" fill="none" stroke="'+dim+'" stroke-dasharray="4 3"/>';
+    s+=R(x0s,cy-th/2,P*sS,th,wood,woodEdge,'rx="'+fr.toFixed(1)+'"');
+    s+='<rect x="'+(x0s-dd).toFixed(1)+'" y="'+(cy-th/2-dd).toFixed(1)+'" width="'+(P*sS+2*dd).toFixed(1)+'" height="'+(th+2*dd).toFixed(1)+'" rx="'+(fr+dd).toFixed(1)+'" fill="none" stroke="'+col+'" stroke-width="'+bm.toFixed(1)+'" opacity=".95"/>';
+    if(o.p){ var d2=(o.p*sS*.5).toFixed(2); s+='<rect x="'+(x0s-e).toFixed(1)+'" y="'+(cy-th/2-e).toFixed(1)+'" width="'+(P*sS+2*e).toFixed(1)+'" height="'+(th+2*e).toFixed(1)+'" rx="'+(fr+e).toFixed(1)+'" fill="none" stroke="#0a0a0c" stroke-width="'+Math.max(1.5,bm*.45).toFixed(1)+'" stroke-dasharray="'+d2+' '+d2+'"/>'; }
+    if(th>=14) s+=tx(350,cy+4,"Panel thickness "+frac(T),"middle",11,"#2a1f0e");
+    var yd2=cy+zh/2+32;
+    s+=ln(x0s,yd2,x1s,yd2)+ln(x0s,yd2-4,x0s,yd2+4)+ln(x1s,yd2-4,x1s,yd2+4)+tx(350,yd2+16,"Length "+both(P));
+    var xr2=x1s+mg+34;
+    s+=ln(xr2,cy-zh/2,xr2,cy+zh/2)+ln(xr2-4,cy-zh/2,xr2+4,cy-zh/2)+ln(xr2-4,cy+zh/2,xr2+4,cy+zh/2)+tx(xr2+8,cy-2,"Wall height","start",11)+tx(xr2+8,cy+13,both(H),"start",11);
+    s+=tx(350,562,o.caption,"middle",12,col);
+    svg.innerHTML=s;
+  }
+  function row(a,b){ return '<p><b>'+esc(a)+'</b>'+esc(b)+'</p>'; }
+  function pitch(){ return PITCH[g("pc-ty").value]; }
+  function fromTeeth(){ var p=pitch(), t=parseInt(g("pc-te").value,10); if(p&&t>0) g("pc-le").value=+(t*p).toFixed(2); }
+  function fromLen(){ var p=pitch(), L=parseFloat(g("pc-le").value); g("pc-te").value=(p&&L>0)?Math.round(L/p):""; }
+  function render(){
+    var L=parseFloat(g("pc-le").value), T=(parseFloat(g("pc-t").value)||0.75)*25.4, trim=parseFloat(g("pc-s").value)||0;
+    var q=Math.max(1,parseInt(g("pc-q").value,10)||1), w=parseFloat(g("pc-wi").value)||9, out=g("pc-out");
+    if(!(L>0)){ out.innerHTML='<p>Enter a belt size above.</p>'; g("pc-draw").innerHTML=""; return; }
+    var fi=g("pc-f").value, f=(fi!==""&&isFinite(parseFloat(fi)))?Math.max(0,Math.min(T/2,parseFloat(fi)*25.4)):T/2;
+    var dof=parseFloat(g("pc-o").value), d=(isFinite(dof)&&dof>=0)?dof:0;
+    var P=L/2-T+4*f-Math.PI*(f+d)-trim;
+    if(!(P>0)){ out.innerHTML='<p>That belt is too short to wrap around a panel this thick. Try a thinner panel.</p>'; g("pc-draw").innerHTML=""; return; }
+    var p=pitch(), te=p?Math.round(L/p):null, H=T+2*w+12;
+    var title=(Math.round(L*10)/10)+" mm"+(te?" ("+te+" teeth)":"")+" "+g("pc-ty").value+" belt, "+(w===12.7?".5 inch":w+" mm")+" wide, holding "+q+(q===1?" belt":" belts");
+    out.innerHTML='<p class="pct">'+esc(title)+'</p>'+row("Panel length, tip to tip",both(P)+" = "+(P/25.4).toFixed(2)+" in")+row("Panel thickness",both(T))+row("End fillet radius",both(f))+row("Panel width for "+q+(q===1?" belt":" belts"),both(q*w+6))+row("Wall height per panel",both(H));
+    drawPanel({type:g("pc-ty").value,q:q,w:w,P:P,T:T,H:H,p:p,f:f,d:d,caption:g("pc-ty").value+" \u00b7 "+(te?te+" teeth \u00b7 ":"")+(p?p+" mm pitch \u00b7 ":"")+(w===12.7?".5 inch":w+" mm")+" wide \u00b7 holds "+q+(q===1?" belt":" belts")+" \u00b7 "+(f<0.5?"square ends":"end fillet "+frac(f))});
+  }
+  g("pc-ty").addEventListener("change",function(){
+    if(this.value==="RT25") g("pc-wi").value="12.7";
+    if(last==="te") fromTeeth(); else fromLen();
+    render();
+  });
+  g("pc-te").addEventListener("input",function(){ last="te"; fromTeeth(); render(); });
+  g("pc-le").addEventListener("input",function(){ last="le"; fromLen(); render(); });
+  ["pc-wi","pc-q","pc-t","pc-s","pc-f","pc-o"].forEach(function(i){ g(i).addEventListener("input",render); g(i).addEventListener("change",render); });
+  render();
+})();
+</script>
+</body>
+</html>
